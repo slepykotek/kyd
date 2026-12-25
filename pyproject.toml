@@ -1,0 +1,19 @@
+[project]
+name = "kyd"
+version = "0.1.0"
+description = "the sweetest mp3/mp4 youtube downloader"
+readme = "README.md"
+authors = [
+    { name = "slepykotek", email = "116788525+slepykotek@users.noreply.github.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "yt-dlp>=2026.12.12",
+]
+
+[project.scripts]
+kyd = "kyd:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"

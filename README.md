@@ -1,0 +1,35 @@
+# kyd
+
+the sweetest mp3/mp4 youtube downloader built with yt-dlp, designed to work as a Raycast script or as a cli command.
+
+## requirements
+- [ffmpeg](https://www.ffmpeg.org/download.html)
+  can be installed using winget: `winget install Gyan.FFmpeg`
+- [uv](https://docs.astral.sh/uv/getting-started/installation/)
+  the first run installs the dependencies:
+  `uv run kyd <url> mp3`
+- point raycast to the scripts kyd src directory (settings -> scripts commands -> script folders -> kyd src directory)
+
+## usage (Raycast)
+1. run command `kyd`
+2. provide
+    - url -> youtube URL
+    - format -> `mp3` or `mp4`
+
+## usage (uv)
+1. clone the repo
+2. go into the project folder
+3. run `uv run kyd <url> mp3`
+
+example:
+`uv run kyd https://www.youtube.com/watch?v=dQw4w9WgXcQ mp3`
+
+## output directory
+- files are saved to: `~/Videos/kyd_output`
+
+
+> [!NOTE]
+> tested on win11 26h2
+
+> [!WARNING]
+> only download content you're allowed to
