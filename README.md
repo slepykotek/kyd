@@ -10,7 +10,7 @@ the sweetest mp3/mp4 youtube downloader built with yt-dlp, designed to work as a
   `uv run kyd <url> mp3`
 - point raycast to the scripts kyd src directory (settings -> scripts commands -> script folders -> kyd src directory)
 
-## usage (Raycast)
+## usage (raycast)
 1. run command `kyd`
 2. provide
     - url -> youtube URL
@@ -20,6 +20,19 @@ the sweetest mp3/mp4 youtube downloader built with yt-dlp, designed to work as a
 1. clone the repo
 2. go into the project folder
 3. run `uv run kyd <url> mp3`
+
+### uv cli options:
+```
+required arguments:
+  url              url to the video
+  extension        video format
+
+optional arguments:
+  -h, --help       show help message and exit
+  --ffmpeg <path>  path to ffmpeg
+                   (note that paths with spaces don't work without quotes)
+  --version        show kyd version number and exit
+```
 
 example:
 `uv run kyd https://www.youtube.com/watch?v=dQw4w9WgXcQ mp3`

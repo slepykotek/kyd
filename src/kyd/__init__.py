@@ -12,37 +12,51 @@
 # @raycast.argument1 { "type": "text", "placeholder": "URL" }
 # @raycast.argument2 { "type": "text", "placeholder": "MP3/MP4" }
 
-import sys
 import os
+import argparse
 import shutil
 from yt_dlp import YoutubeDL
 
 def main():
-    url = sys.argv[1]
-    ext = sys.argv[2]
+    parser = argparse.ArgumentParser(prog="kyd",
+                                     description="the sweetest mp3/mp4 youtube downloader",
+                                     allow_abbrev=False,
+                                     color=False)
+    
+    parser.add_argument('url', help='url to the video')
+    parser.add_argument('ext', choices=["mp3", "mp4"], help='video format', metavar='extension')
+    parser.add_argument('--ffmpeg', help="ffmpegs path", metavar="<path>")
+    parser.add_argument('--version', help="show %(prog)s version number", action='version', version='%(prog)s 0.1.0')
 
-    download_data(url, ext)
+    args = parser.parse_args()
 
-def check_ffmpeg():
-    print("[!] Checking if ffmpeg is installed...")
+    download_data(args.url, args.ext, args.ffmpeg)
+
+def check_ffmpeg(ffmpeg_path = None):
+    if ffmpeg_path is not None:
+        if os.path.isfile(ffmpeg_path):
+            return ffmpeg_path
+        else:
+            print(f"[!] couldn't find ffmpeg binary in {ffmpeg_path}")
+            return None
+        
+    print("[!] checking if ffmpeg is installed...")
     ffmpeg_location = shutil.which("ffmpeg") 
     if ffmpeg_location is not None:
-        print(f"[+] Found ffmpeg: {ffmpeg_location}")
+        print(f"[+] found ffmpeg: {ffmpeg_location}")
         return ffmpeg_location
     else:
-        print("[!] Couldn't find ffmpeg")
+        print("[!] couldn't find ffmpeg")
         print("[*] install it")
         return None
 
-def download_data(url, ext):
-    ffmpeg = check_ffmpeg()
+def download_data(url, ext, ffmpeg):
+    ffmpeg_path = check_ffmpeg(ffmpeg)
 
-    if ffmpeg is None:
+    if ffmpeg_path is None:
         return
     
     out_path = os.path.expanduser("~/Videos/kyd_output")
-
-    ext = ext.lower()
 
     if ext == "mp3":
         ydl_opts = {
@@ -52,7 +66,7 @@ def download_data(url, ext):
                 'format': "bestaudio/best",
                 'outtmpl':{'default': '%(title)s.%(ext)s'},
                 'paths': {'home': out_path},
-                'ffmpeg_location': ffmpeg,
+                'ffmpeg_location': ffmpeg_path,
                 'postprocessors': [{
                     'key': 'FFmpegExtractAudio',
                     'preferredcodec': ext
@@ -68,14 +82,10 @@ def download_data(url, ext):
                 'format': "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best",
                 'outtmpl':{'default': '%(title)s.%(ext)s'},
                 'merge_output_format': ext,
-                'ffmpeg_location': ffmpeg,
+                'ffmpeg_location': ffmpeg_path,
                 'paths': {'home': out_path } 
         }
             
-    else:
-        print("[!] Unknown format")
-        return
-
     print("[+] downloading...", flush=True)
 
     with YoutubeDL(ydl_opts) as ydl:
