@@ -5,6 +5,8 @@ the sweetest mp3/mp4 youtube downloader built with yt-dlp, designed to work as a
 ## requirements
 - [ffmpeg](https://www.ffmpeg.org/download.html)
   can be installed using winget: `winget install Gyan.FFmpeg`
+- [deno](https://docs.deno.com/runtime/getting_started/installation/)
+  can be installed using winget: `winget install DenoLand.Deno`
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
   the first run installs the dependencies:
   `uv run kyd <url> mp3`
@@ -28,17 +30,18 @@ required arguments:
   extension        video format
 
 optional arguments:
-  -h, --help       show help message and exit
-  --ffmpeg <path>  path to ffmpeg
-                   (note that paths with spaces don't work without quotes)
-  --version        show kyd version number and exit
+  -h, --help           show help message and exit
+  -f, --ffmpeg <path>  path to ffmpeg
+                       (note that paths with spaces don't work without quotes)
+  -o, --output <path>  path to output directory
+  --version            show kyd version number and exit
 ```
 
 example:
 `uv run kyd https://www.youtube.com/watch?v=dQw4w9WgXcQ mp3`
 
 ## output directory
-- files are saved to: `~/Videos/kyd_output`
+- files are saved by default to: `~/Videos/kyd_output` or provided directory if -o/--output was given
 
 
 > [!NOTE]
