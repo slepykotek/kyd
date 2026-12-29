@@ -8,7 +8,7 @@
 # Optional parameters:
 # @raycast.icon 😸
 # @raycast.packageName kitty youtube downloader
-# @raycast.description 🐾 the sweetest mp3/mp4 youtube downloader
+# @raycast.description 🐾 the sweetest mp3/mp4 yt/ytm downloader
 # @raycast.argument1 { "type": "text", "placeholder": "URL" }
 # @raycast.argument2 { "type": "text", "placeholder": "MP3/MP4" }
 
@@ -21,15 +21,15 @@ from yt_dlp.utils import DownloadError
 
 def main():
     parser = argparse.ArgumentParser(prog="kyd",
-                                     description="the sweetest mp3/mp4 youtube downloader",
+                                     description="the sweetest mp3/mp4 yt/ytm downloader",
                                      allow_abbrev=False,
                                      color=False)
     
     parser.add_argument('url', help='url to the video')
-    parser.add_argument('ext', choices=["mp3", "mp4"], help='video format', metavar='extension')
-    parser.add_argument('-f', '--ffmpeg', help="path to ffmpeg", metavar="<path>")
-    parser.add_argument('-o', '--output', default="~/Videos/kyd_output", type=os.path.expanduser, help="path to output directory", metavar="<path>")
-    parser.add_argument('--version', help="show %(prog)s version number", action='version', version='%(prog)s 0.3.0')
+    parser.add_argument('ext', choices=["mp3", "mp4"], help='mp3 for audio, mp4 for video', metavar='extension')
+    parser.add_argument('-f', '--ffmpeg', help="path to ffmpeg (kyd tries to search for it automatically)", metavar="<ffmpeg_bin>")
+    parser.add_argument('-o', '--output', default="~/Videos/kyd_output", type=os.path.expanduser, help="path to output directory (default: ~/Videos/kyd_output)", metavar="<directory>")
+    parser.add_argument('--version', help="show %(prog)s version number", action='version', version='%(prog)s 0.3.1')
 
     args = parser.parse_args()
 
@@ -41,6 +41,9 @@ def progress_bar(fraction, width=20):
     return bar
 
 def hook(d):
+    info = d['info_dict']
+    title = info.get('title')
+
     if d['status'] == 'downloading':
         dl_bytes = d.get('downloaded_bytes')
         total = d.get('total_bytes')
@@ -48,13 +51,14 @@ def hook(d):
             percentage = int((dl_bytes / total) * 100)
             if sys.stdout.isatty():
                 print(progress_bar(dl_bytes / total) + f"{percentage:>3}%", end="\r", flush=True)
+                
     if d['status'] == 'finished':
         if d.get('total_bytes') is None:
-            print(f"[+] done downloading: {os.path.basename(d['filename'])}")
+            print(f"[+] fetched: {title}")
         else:
             filesize = d.get('total_bytes') / 1000000
             print(progress_bar(1) + f"{100:>3}%", flush=True)
-            print(f"[+] done downloading: {os.path.basename(d['filename'])}\n|   (size: {filesize:.2f}MB)")
+            print(f"[+] fetched: {title}\n|   (size: {filesize:.2f}MB)")
 
 def find_ffmpeg(custom_path = None):
     if custom_path is not None:
@@ -64,14 +68,14 @@ def find_ffmpeg(custom_path = None):
             print(f"[!] couldn't find ffmpeg binary in {custom_path}")
             return None
         
-    print("[!] checking if ffmpeg is installed...")
+    print("[*] sniffing around for ffmpeg...")
     ffmpeg_path = shutil.which("ffmpeg") 
     if ffmpeg_path is not None:
-        print(f"[+] found ffmpeg: {ffmpeg_path}")
+        print(f"[+] spotted ffmpeg: {ffmpeg_path}")
         return ffmpeg_path
     else:
-        print("[!] couldn't find ffmpeg")
-        print("[*] install it")
+        print("[!] checked under couch...  no ffmpeg")
+        print("[*] install it first")
         return None
 
 def download_data(url, ext, custom_path, output):
@@ -85,6 +89,7 @@ def download_data(url, ext, custom_path, output):
                 'quiet': True,
                 'no_warnings': True,
                 'noprogress': True,
+                'noplaylist': True,
                 'format': "bestaudio/best",
                 'outtmpl':{'default': '%(title)s.%(ext)s'},
                 'paths': {'home': output},
@@ -102,6 +107,7 @@ def download_data(url, ext, custom_path, output):
                 'quiet': True,
                 'no_warnings': True,
                 'noprogress': True,
+                'noplaylist': True,
                 'format': "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best",
                 'outtmpl':{'default': '%(title)s.%(ext)s'},
                 'merge_output_format': ext,
@@ -110,17 +116,17 @@ def download_data(url, ext, custom_path, output):
                 'progress_hooks': [hook] 
         }
             
-    print("[+] starting to download...", flush=True)
+    print("[=>^._.^<=] chasing down the package...", flush=True)
 
     for attempt in range(2):
         with YoutubeDL(ydl_opts) as ydl:
             try:
                 ydl.extract_info(url, download=True)
-                print(f"\\-> out: {output}")
+                print(f"\\-> stashed in: {output}")
                 break
             except DownloadError as de:
                 if "403" in str(de) and attempt == 0:
-                    print("[!] caught error 403, clearing cache and retrying...")
+                    print("[!] hiss, error 403, clearing cache and retrying...")
                     ydl.cache.remove()
                     continue
                 elif "403" in str(de):
