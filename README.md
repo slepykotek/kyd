@@ -1,6 +1,6 @@
 # kyd
 
-the sweetest mp3/mp4 youtube downloader built with yt-dlp, designed to work as a Raycast script or as a cli command.
+the sweetest mp3/mp4 yt/ytm downloader built with yt-dlp, designed to work as a Raycast script or as a cli command.
 
 ## requirements
 - [ffmpeg](https://www.ffmpeg.org/download.html)
@@ -15,7 +15,7 @@ the sweetest mp3/mp4 youtube downloader built with yt-dlp, designed to work as a
 ## usage (raycast)
 1. run command `kyd`
 2. provide
-    - url -> youtube URL
+    - url -> youtube/youtube music URL
     - format -> `mp3` or `mp4`
 
 ## usage (uv)
@@ -30,19 +30,15 @@ required arguments:
   extension        video format
 
 optional arguments:
-  -h, --help           show help message and exit
-  -f, --ffmpeg <path>  path to ffmpeg
-                       (note that paths with spaces don't work without quotes)
-  -o, --output <path>  path to output directory
-  --version            show kyd version number and exit
+  -h, --help                 show help message and exit
+  -f, --ffmpeg <ffmpeg_bin>  path to ffmpeg (kyd tries to search for it automatically)
+                             (note that paths with spaces don't work without quotes)
+  -o, --output <directory>   path to output directory (default: ~/Videos/kyd_output)
+  --version                  show kyd version number and exit
 ```
 
 example:
 `uv run kyd https://www.youtube.com/watch?v=dQw4w9WgXcQ mp3`
-
-## output directory
-- files are saved by default to: `~/Videos/kyd_output` or provided directory if -o/--output was given
-
 
 > [!NOTE]
 > tested on win11 26h2
